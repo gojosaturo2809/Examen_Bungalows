@@ -20,7 +20,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | 18/12 12h17 | 1 | Ajout du contrôle de disponibilité (R2) | `e153527`| vérification de la detection des réservations qui se chevauche |Création de la classe de disponibilité |
 | 1 | 18/12 12h30 | 1 | Ajout des tests de disponibilité | `b48451a` |Tests Ylang occupé, Ylang disponible et fermeture de Vanille | |
 | 2 | 18/12/12h 54 | 1 | reponse question | `bb1c2a9` | | |
-| 3 | | | | | | |
+| 3 | 18/12/2026, heure non relevée | 1 | Réunion du comptage des conflits réservations/fermetures en une requête SQL et raccordement de R2 à `POST /devis` | à renseigner après commit | Tests `test-disponibilite.php` et `test-niveau1.php` (PASS) | Vérifications locales; aucun push |
+| 4 | 18/12/2026, heure non relevée | 1 | Correction des tests R1/R2/R3/R4 et du rendu « demande acceptable » | à renseigner après commit | 13 scénarios Niveau 1 et 7 scénarios R2 (PASS); `test-devis.php` (PASS) | Vérification de syntaxe PHP; test HTTP non exécuté |
 
 ## Relectures croisées
 
@@ -28,7 +29,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `0a34c06` | Les dates invalides/ordre invalide doivent interrompre les contrôles dépendants; validation R1/R3/R4 reliée à R2 dans le devis intégré. | Correction intégrée dans ce travail; hash après commit |
 | 2 | | | |
 | 3 | | | |
 

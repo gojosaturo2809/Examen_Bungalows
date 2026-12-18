@@ -27,7 +27,7 @@ final class Disponibilite
         return (int) $stmt->fetchColumn() > 0;
     }
 
-    // Compter les réservations qui se chevauchent
+    // Compter en une seule requête les réservations et fermetures en conflit.
     public function nombreReservationsEnConflit(
         int $idBungalow,
         string $arrivee,
@@ -35,24 +35,30 @@ final class Disponibilite
         ?int $idReservationAIgnorer = null
     ): int {
 
-        $sql = "SELECT COUNT(*)
-                FROM reservation
-                WHERE id_bungalow = :id_bungalow
-                AND statut = 'CONFIRMEE'
-                AND arrivee < :depart
-                AND depart > :arrivee";
+        $sql = "SELECT COUNT(*) FROM (
+                    SELECT id FROM reservation
+                    WHERE id_bungalow = :id_bungalow_reservation
+                      AND statut = 'CONFIRMEE'
+                      AND arrivee < :depart_reservation
+                      AND depart > :arrivee_reservation
+                      AND (:id_ignorer_a IS NULL OR id <> :id_ignorer_b)
+                    UNION ALL
+                    SELECT id FROM fermeture
+                    WHERE id_bungalow = :id_bungalow_fermeture
+                      AND debut < :depart_fermeture
+                      AND fin > :arrivee_fermeture
+                ) AS conflits";
 
         $params = [
-            'id_bungalow' => $idBungalow,
-            'depart' => $depart,
-            'arrivee' => $arrivee
+            'id_bungalow_reservation' => $idBungalow,
+            'depart_reservation' => $depart,
+            'arrivee_reservation' => $arrivee,
+            'id_ignorer_a' => $idReservationAIgnorer,
+            'id_ignorer_b' => $idReservationAIgnorer,
+            'id_bungalow_fermeture' => $idBungalow,
+            'depart_fermeture' => $depart,
+            'arrivee_fermeture' => $arrivee,
         ];
-
-        // Ignorer une réservation précise si nécessaire
-        if ($idReservationAIgnorer !== null) {
-            $sql .= " AND id <> :id_ignorer";
-            $params['id_ignorer'] = $idReservationAIgnorer;
-        }
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
@@ -68,35 +74,12 @@ final class Disponibilite
         ?int $idReservationAIgnorer = null
     ): bool {
 
-        // Vérifier les réservations
-        $conflits = $this->nombreReservationsEnConflit(
-            $idBungalow,
-            $arrivee,
-            $depart,
-            $idReservationAIgnorer
-        );
-
-        if ($conflits > 0) {
+        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null || $depart <= $arrivee) {
             return false;
         }
 
-        // Vérifier les périodes de fermeture
-        $sql = "SELECT COUNT(*)
-                FROM fermeture
-                WHERE id_bungalow = :id_bungalow
-                AND debut < :depart
-                AND fin > :arrivee";
-
-        $stmt = $this->db->prepare($sql);
-
-        $stmt->execute([
-            'id_bungalow' => $idBungalow,
-            'depart' => $depart,
-            'arrivee' => $arrivee
-        ]);
-
-        $fermetures = (int) $stmt->fetchColumn();
-
-        return $fermetures === 0;
+        return $this->nombreReservationsEnConflit(
+            $idBungalow, $arrivee, $depart, $idReservationAIgnorer
+        ) === 0;
     }
 }

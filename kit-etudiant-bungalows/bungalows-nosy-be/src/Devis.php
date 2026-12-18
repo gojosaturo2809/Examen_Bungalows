@@ -3,7 +3,7 @@
 namespace Bungalows;
 
 use PDO;
-use Bungalows\Bungalow;
+use Bungalows\Disponibilite;
 class Devis
 {
     private PDO $db;
@@ -32,31 +32,41 @@ class Devis
             $erreurs[] = "La date du jour est invalide.";
         }
 
-        if (Dates::lire($arrivee) === null) {
-            $erreurs[] = "La date d'arrivée n'est pas valide.";
+        $arriveeDate = Dates::lire($arrivee);
+        $departDate = Dates::lire($depart);
+        if ($arriveeDate === null || $departDate === null) {
+            $erreurs[] = "Une date saisie n'est pas valide.";
         } elseif ($arrivee < $jour) {
             $erreurs[] = "La date d'arrivée ne peut pas être dans le passé.";
         }
 
-        if (Dates::lire($depart) === null) {
-            $erreurs[] = "La date de départ n'est pas valide.";
-        } elseif (
-            Dates::lire($arrivee) !== null
-            && $depart <= $arrivee
-        ) {
+        if ($arriveeDate !== null && $departDate !== null && $depart <= $arrivee) {
             $erreurs[] = "La date de départ doit être après la date d'arrivée.";
         }
 
+        // Une date invalide ou un ordre invalide arrête les contrôles dépendants.
+        $datesValides = Dates::lire($jour) !== null
+            && $arriveeDate !== null
+            && $departDate !== null
+            && $arrivee >= $jour
+            && $depart > $arrivee;
+        $ordreDatesValide = $arriveeDate !== null && $departDate !== null && $depart > $arrivee;
+        if (!$datesValides && ($arriveeDate === null || $departDate === null || !$ordreDatesValide)) {
+            return [
+                'erreurs' => $erreurs,
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false,
+                'message' => null,
+            ];
+        }
+
         // R3 : Vérification de la capacité du bungalow
-        if (empty($erreurs)) {
-
+        $bungalow = null;
+        if ($datesValides) {
             $modeleBungalow = new Bungalow($this->db);
+            $bungalow = $modeleBungalow->trouverParId((int) ($demande['id_bungalow'] ?? 0));
 
-            $bungalow = $modeleBungalow->trouverParId(
-                $demande['id_bungalow']
-            );
-            
-            
             if ($bungalow === null) {
                 $erreurs[] = "Le bungalow sélectionné n'existe pas.";
             } else {
@@ -69,28 +79,31 @@ class Devis
                 }
             }
         }
-        // Règle : au moins un adulte
-$adultes = (int) ($demande['adultes'] ?? 0);
 
-if (!$this->adultesValides($adultes)) {
-    $erreurs[] = "Le séjour doit comprendre au moins un adulte.";
-}
+        // R4 : au moins un adulte et 30 nuits maximum.
+        $adultes = (int) ($demande['adultes'] ?? 0);
+        if (!$this->adultesValides($adultes)) {
+            $erreurs[] = "Le séjour doit comprendre au moins un adulte.";
+        }
 
-// Règle : 30 nuits maximum
-if (
-    Dates::lire($arrivee) !== null
-    && Dates::lire($depart) !== null
-    && $depart > $arrivee
-    && !$this->dureeValide($arrivee, $depart)
-) {
-    $erreurs[] = "Un séjour ne peut pas dépasser 30 nuits.";
-}
+        if ($datesValides && !$this->dureeValide($arrivee, $depart)) {
+            $erreurs[] = "Un séjour ne peut pas dépasser 30 nuits.";
+        }
+
+        // R2 : contrôler la disponibilité uniquement quand dates et bungalow sont valides.
+        if ($datesValides && $bungalow !== null) {
+            $disponibilite = new Disponibilite($this->db);
+            if (!$disponibilite->estDisponible((int) $demande['id_bungalow'], $arrivee, $depart)) {
+                $erreurs[] = "Le bungalow n'est pas disponible pour ces dates.";
+            }
+        }
 
         return [
             'erreurs' => $erreurs,
             'lignes' => [],
             'detail' => [],
-            'reservable' => empty($erreurs)
+            'reservable' => empty($erreurs),
+            'message' => empty($erreurs) ? 'demande acceptable' : null
         ];
     }
 

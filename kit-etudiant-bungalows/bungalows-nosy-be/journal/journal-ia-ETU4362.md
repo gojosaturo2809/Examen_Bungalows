@@ -19,7 +19,6 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 1 | 13h28 | ChatGPT, GPT-6 | Trouver la condition SQL permettant de détecter le chevauchement entre deux séjours. | Gardée | J'ai repris la condition et vérifié sa logique avec les exemples du tableau. | Relecture des 4 cas du tableau de l'énoncé. | — |
-| 13h29 | À compléter | ChatGPT, GPT-6 | Comprendre pourquoi une arrivée le jour du départ d'un autre client doit être autorisée. | Gardée | J'ai repris l'explication avec l'exemple d'un hôtel et du nettoyage des chambres. | Vérification de la cohérence avec le cas du 16 janvier. | — |
 
 
 ## Bilan personnel (trois à cinq lignes)
