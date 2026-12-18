@@ -20,8 +20,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 |  18/12 11h48 | 1 | Creation des methodes de validation des dates  | `206ffca` |Départ = arrivée : refus| |
 | 1 |18/12 12h01 |1 |Donnees des tests sur la verification des dates  | `f79705b`| Capacités exactes, dépassement de capacité, capacité nulle| |
 | 2 | 18/12 12h10|1 |Ajout de la verification des capacites du bungalow | `0a34c06`| Vanille 2 / 5 enfants : refus | |
-| 3 |18/12 13h15 | 1|Ajout des nouvelles regles de R4 et refactorisation | `9751cd6`| enfanst 3 sans adultes et sejour 1 an| |
-
+| 3 |18/12 13h15 | 1|Ajout des nouvelles regles de R4 et refactorisation | `9751cd6`| enfants 3 sans adultes et sejour 1 an| |
+| 4 |18/12 13h32 | 1| Test croises de disponibilite| `ab02ce0`| Changer les donnees de test unitaire dans test-dipsonibilite.php | |
+| 5 |18/12 13h15 | 2|creation des tables saisons et les models ainsi le calcul de prix dans le devis| `cc3371a`| |il reste a integrer la disponibilite   |
+| 6|18/12 14h14 | 2|donner des tests du devis sans encore de disponibilite| ``| |il reste a integrer la disponibilite   |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
@@ -30,7 +32,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | e153527| La vérification de disponibilité est correcte,| |
 | 2 |b48451a | il manque des cas limites comme une réservation qui commence immédiatement après une autre.| |
-| 3 |	b48451a | La fonctionnalité est complète,| |
+| 3 |	b48451a | La fonctionnalité est complète, mais l intgegration dans le devis ne marche pas encore| |
 
 ## Étiquettes de fin de niveau posées par moi
 
