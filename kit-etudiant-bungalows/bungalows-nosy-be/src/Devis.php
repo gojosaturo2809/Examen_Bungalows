@@ -7,10 +7,13 @@ use Bungalows\Disponibilite;
 class Devis
 {
     private PDO $db;
-
+  
+    private SejourMinimal $sejourMinimal;
     public function __construct(PDO $db)
     {
         $this->db = $db;
+       
+        $this->sejourMinimal = new SejourMinimal($db);
     }
 
     /**
@@ -21,108 +24,150 @@ class Devis
      * @return array Résultat du devis
      */
     public function calculer(array $demande, string $jour): array
-    {
-        $erreurs = [];
+{
+    $erreurs = [];
 
-        $arrivee = $demande['arrivee'] ?? '';
-        $depart = $demande['depart'] ?? '';
+    $arrivee = $demande['arrivee'] ?? '';
+    $depart = $demande['depart'] ?? '';
 
-        // R1 : Vérification des dates réelles
-        if (Dates::lire($jour) === null) {
-            $erreurs[] = "La date du jour est invalide.";
-        }
-
-        $arriveeDate = Dates::lire($arrivee);
-        $departDate = Dates::lire($depart);
-        if ($arriveeDate === null || $departDate === null) {
-            $erreurs[] = "Une date saisie n'est pas valide.";
-        } elseif ($arrivee < $jour) {
-            $erreurs[] = "La date d'arrivée ne peut pas être dans le passé.";
-        }
-
-        if ($arriveeDate !== null && $departDate !== null && $depart <= $arrivee) {
-            $erreurs[] = "La date de départ doit être après la date d'arrivée.";
-        }
-
-        // Une date invalide ou un ordre invalide arrête les contrôles dépendants.
-        $datesValides = Dates::lire($jour) !== null
-            && $arriveeDate !== null
-            && $departDate !== null
-            && $arrivee >= $jour
-            && $depart > $arrivee;
-        $ordreDatesValide = $arriveeDate !== null && $departDate !== null && $depart > $arrivee;
-        if (!$datesValides && ($arriveeDate === null || $departDate === null || !$ordreDatesValide)) {
-            return [
-                'erreurs' => $erreurs,
-                'lignes' => [],
-                'detail' => [],
-                'reservable' => false,
-                'message' => null,
-            ];
-        }
-
-        // R3 : Vérification de la capacité du bungalow
-        $bungalow = null;
-        if ($datesValides) {
-            $modeleBungalow = new Bungalow($this->db);
-            $bungalow = $modeleBungalow->trouverParId((int) ($demande['id_bungalow'] ?? 0));
-
-            if ($bungalow === null) {
-                $erreurs[] = "Le bungalow sélectionné n'existe pas.";
-            } else {
-                $adultes = (int) ($demande['adultes'] ?? 0);
-                $enfants = (int) ($demande['enfants'] ?? 0);
-                $capacite = (int) $bungalow['capacite'];
-
-                if (!$this->capaciteValide($adultes, $enfants, $capacite)) {
-                    $erreurs[] = "La capacité du bungalow est insuffisante.";
-                }
-            }
-        }
-
-        // R4 : au moins un adulte et 30 nuits maximum.
-        $adultes = (int) ($demande['adultes'] ?? 0);
-        if (!$this->adultesValides($adultes)) {
-            $erreurs[] = "Le séjour doit comprendre au moins un adulte.";
-        }
-
-        if ($datesValides && !$this->dureeValide($arrivee, $depart)) {
-            $erreurs[] = "Un séjour ne peut pas dépasser 30 nuits.";
-        }
-
-        // R2 : contrôler la disponibilité uniquement quand dates et bungalow sont valides.
-        if ($datesValides && $bungalow !== null) {
-            $disponibilite = new Disponibilite($this->db);
-            if (!$disponibilite->estDisponible((int) $demande['id_bungalow'], $arrivee, $depart)) {
-                $erreurs[] = "Le bungalow n'est pas disponible pour ces dates.";
-            }
-        }
-
-        return [
-            'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
-            'reservable' => empty($erreurs),
-            'message' => empty($erreurs) ? 'demande acceptable' : null
-        ];
+    // R1 : Vérification des dates
+    if (Dates::lire($jour) === null) {
+        $erreurs[] = "La date du jour est invalide.";
     }
 
-    /**
-     * Récupère un bungalow par son identifiant.
-     */
-    private function trouverBungalow(int $id): ?array
-    {
-        $requete = $this->db->prepare(
-            'SELECT * FROM bungalow WHERE id = ?'
+    if (Dates::lire($arrivee) === null) {
+        $erreurs[] = "La date d'arrivée n'est pas valide.";
+    } elseif (Dates::lire($jour) !== null && $arrivee < $jour) {
+        $erreurs[] = "La date d'arrivée ne peut pas être dans le passé.";
+    }
+
+    if (Dates::lire($depart) === null) {
+        $erreurs[] = "La date de départ n'est pas valide.";
+    } elseif (
+        Dates::lire($arrivee) !== null
+        && $depart <= $arrivee
+    ) {
+        $erreurs[] = "La date de départ doit être après la date d'arrivée.";
+    }
+
+    // Règle : au moins un adulte
+    $adultes = (int) ($demande['adultes'] ?? 0);
+
+    if (!$this->adultesValides($adultes)) {
+        $erreurs[] = "Le séjour doit comprendre au moins un adulte.";
+    }
+
+    // Règle : 30 nuits maximum
+    if (
+        Dates::lire($arrivee) !== null
+        && Dates::lire($depart) !== null
+        && $depart > $arrivee
+        && !$this->dureeValide($arrivee, $depart)
+    ) {
+        $erreurs[] = "Un séjour ne peut pas dépasser 30 nuits.";
+    }
+
+    $bungalow = null;
+
+    // R3 : Vérification de la capacité du bungalow
+    if (empty($erreurs)) {
+        $modeleBungalow = new Bungalow($this->db);
+
+        $bungalow = $modeleBungalow->trouverParId(
+            (int) $demande['id_bungalow']
         );
 
-        $requete->execute([$id]);
+        if ($bungalow === null) {
+            $erreurs[] = "Le bungalow sélectionné n'existe pas.";
+        } else {
+            $enfants = (int) ($demande['enfants'] ?? 0);
+            $capacite = (int) $bungalow['capacite'];
 
-        $bungalow = $requete->fetch(PDO::FETCH_ASSOC);
-
-        return $bungalow ?: null;
+            if (!$this->capaciteValide($adultes, $enfants, $capacite)) {
+                $erreurs[] = "La capacité du bungalow est insuffisante.";
+            }
+        }
     }
 
+    $detail = [];
+    $lignes = [];
+
+    // Calcul des prix selon les saisons
+    if (empty($erreurs)) {
+
+        $modeleSaison = new Saison($this->db);
+
+        $prixBase = (int) $bungalow['prix_base'];
+        $total = 0;
+        $modeleParametre = new Parametre($this->db);
+        $majorationWeekend =0;
+$majorationWeekend = $modeleParametre->obtenir(
+    'MAJORATION_WEEKEND'
+);
+
+// Vérification de la durée minimale du séjour
+// Vérification de la durée minimale
+$nombreNuits = Dates::ecartJours($arrivee, $depart);
+
+$minimum = $this->sejourMinimal->obtenirMinimum(
+    $arrivee,
+    $depart
+);
+
+if ($nombreNuits < $minimum) {
+    $erreurs[] = "La durée minimale pour cette période est de "
+        . $minimum . " nuits. Votre séjour comporte "
+        . $nombreNuits . " nuit(s).";
+}
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+
+            $pourcentage = $modeleSaison->pourcentagePourNuit($nuit);
+
+            $prix = $this->calculerPrixNuit(
+                (int) $bungalow['prix_base'],
+                $pourcentageSaison,
+                $nuit,
+                $majorationWeekend
+            );
+
+            $detail[] = [$nuit, $prix];
+
+            $total += $prix;
+        }
+
+        $lignes[] = ['Prix total du séjour', $total];
+    }
+
+    return [
+        'erreurs' => $erreurs,
+        'lignes' => $lignes,
+        'detail' => $detail,
+        'reservable' => empty($erreurs)
+    ];
+}
+
+private function calculerPrixNuit(
+    int $prixBase,
+    int $pourcentageSaison,
+    string $nuit,
+    float $majorationWeekend
+): int {
+
+    $date = Dates::lire($nuit);
+    $jourSemaine = (int) $date->format('N');
+
+    $pourcentageWeekend = in_array($jourSemaine, [5, 6])
+        ? 100 + $majorationWeekend
+        : 100;
+
+    $prix = $prixBase
+        * $pourcentageSaison
+        * $pourcentageWeekend
+        / 10000;
+
+    return (int) floor($prix + 0.5);
+}
     /**
      * Vérifie si le nombre de personnes respecte la capacité.
      * Deux enfants occupent une place.
@@ -146,4 +191,30 @@ private function adultesValides(int $adultes): bool
 {
     return $adultes >= 1;
 }
+private function obtenirSejourMinimal(string $arrivee, string $depart): int
+{
+    $nuits = Dates::nuits($arrivee, $depart);
+
+    $minimumNoel = $this->parametre->obtenir('SEJOUR_MIN_NOEL');
+    $minimumHauteSaison = $this->parametre->obtenir('SEJOUR_MIN_HAUTE_SAISON');
+    $minimumNormal = $this->parametre->obtenir('SEJOUR_MIN_NORMAL');
+
+    $hauteSaison = false;
+
+    foreach ($nuits as $nuit) {
+        $moisJour = Dates::lire($nuit)->format('m-d');
+
+        // Période du 24 décembre au 1er janvier
+        if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+            return (int) $minimumNoel;
+        }
+
+        if ($this->saison->pourcentagePourNuit($nuit) === 150) {
+            $hauteSaison = true;
+        }
+    }
+
+    return (int) ($hauteSaison ? $minimumHauteSaison : $minimumNormal);
+}
+
 }
