@@ -91,6 +91,13 @@ class Devis
 
     $detail = [];
     $lignes = [];
+        $remiseFidelitePourcentage = 0;
+        $remiseFidelite = 0;
+        $choixRemise = [
+            'type' => 'aucune',
+            'pourcentage' => 0,
+            'montant' => 0,
+        ];
 
     // Calcul des prix selon les saisons
     if (empty($erreurs)) {
@@ -120,9 +127,11 @@ if ($nombreNuits < $minimum) {
         . $nombreNuits . " nuit(s).";
 }
 
+        $coefficientsParNuit = [];
         foreach (Dates::nuits($arrivee, $depart) as $nuit) {
 
             $pourcentage = $modeleSaison->pourcentagePourNuit($nuit);
+            $coefficientsParNuit[] = $pourcentage;
 
             $prix = $this->calculerPrixNuit(
                 (int) $bungalow['prix_base'],
@@ -136,14 +145,78 @@ if ($nombreNuits < $minimum) {
             $total += $prix;
         }
 
-        $lignes[] = ['Prix total du séjour', $total];
+        $remiseLongueDuree = $this->calculerRemiseLongueDuree($nombreNuits, $total);
+        $net = $total - $remiseLongueDuree['montant'];
+
+        $nb = Fidelite::compterSejoursTermines(
+            $this->db,
+            (string) ($demande['email'] ?? ''),
+            $jour
+        );
+        $remiseFidelitePourcentage = Fidelite::pourcentage(
+            $nb,
+            Fidelite::contientHauteSaison($coefficientsParNuit)
+        );
+        $remiseFidelite = Fidelite::montant($total, $remiseFidelitePourcentage);
+        $choixRemise = Remise::choisir(
+            $total,
+            $remiseLongueDuree['pourcentage'],
+            $remiseFidelitePourcentage
+        );
+        $net = $total - $choixRemise['montant'];
+        $taxe = Taxe::calculer($adultes, $nombreNuits);
+        $totalAPayer = $net + $taxe;
+        $acompte = Acompte::calculer($net, $jour, $arrivee);
+
+        $lignes[] = ['Sous-total du séjour', $total];
+        if ($choixRemise['pourcentage'] > 0) {
+            $lignes[] = [
+                'Remise ' . $choixRemise['type'] . ' (' . $choixRemise['pourcentage'] . ' %)',
+                $choixRemise['montant'],
+            ];
+        }
+        $lignes[] = ['Net après remise', $net];
+        $lignes[] = ['Taxe de séjour (payée sur place)', $taxe];
+        $lignes[] = ['Total', $totalAPayer];
+        $lignes[] = ['Acompte à payer en ligne', $acompte];
     }
 
     return [
         'erreurs' => $erreurs,
         'lignes' => $lignes,
         'detail' => $detail,
-        'reservable' => empty($erreurs)
+        'reservable' => empty($erreurs),
+        'nombre_nuits' => isset($nombreNuits) ? $nombreNuits : null,
+        'sous_total' => isset($total) ? $total : null,
+        'remise_type' => $choixRemise['type'],
+        'remise_pourcentage' => $choixRemise['pourcentage'],
+        'remise' => $choixRemise['montant'],
+        'net' => $net ?? null,
+        'taxe' => empty($erreurs) ? ($taxe ?? null) : null,
+        'total' => empty($erreurs) ? ($totalAPayer ?? null) : null,
+        'acompte' => empty($erreurs) ? ($acompte ?? null) : null,
+        'remise_fidelite_pourcentage' => $remiseFidelitePourcentage,
+        'remise_fidelite' => $remiseFidelite,
+    ];
+}
+
+/** Calcule la remise R8 et son montant arrondi à l'ariary le plus proche. */
+public function calculerRemiseLongueDuree(int $nombreNuits, int $sousTotal): array
+{
+    if ($nombreNuits >= 14) {
+        $pourcentage = 15;
+    } elseif ($nombreNuits >= 7) {
+        $pourcentage = 10;
+    } else {
+        $pourcentage = 0;
+    }
+
+    // L'arrondi entier applique la règle 0,5 vers le haut sans flottants.
+    $montant = intdiv($sousTotal * $pourcentage + 50, 100);
+
+    return [
+        'pourcentage' => $pourcentage,
+        'montant' => $montant,
     ];
 }
 
