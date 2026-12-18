@@ -11,10 +11,14 @@ class ValidationDate
     public static function estDateReelle(string $date): bool
     {
         $objet = DateTime::createFromFormat('!Y-m-d', $date);
-
+    
+        $erreurs = DateTime::getLastErrors();
+    
         return $objet !== false
             && $objet->format('Y-m-d') === $date
-            && DateTime::getLastErrors() === false;
+            && ($erreurs === false ||
+                ($erreurs['warning_count'] === 0 &&
+                 $erreurs['error_count'] === 0));
     }
 
     /**
