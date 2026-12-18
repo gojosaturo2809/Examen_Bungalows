@@ -37,6 +37,23 @@ foreach ($casMontant as [$nom, $sousTotal, $pourcentage, $attendu]) {
     $echecs += $ok ? 0 : 1;
 }
 
+$casHauteSaison = [
+    ['trois nuits basse saison', [100, 100, 100], false],
+    ['une nuit haute saison', [100, 150, 100], true],
+    ['nuits moyenne saison', [120, 120], false],
+    ['aucune nuit', [], false],
+    // Du 14 au 16 juillet inclut les nuits des 14 et 15 juillet.
+    // Le 15 juillet est la première nuit de haute saison : [100, 150].
+    ['séjour du 14 au 16 juillet', [100, 150], true],
+];
+
+foreach ($casHauteSaison as [$nom, $coefficients, $attendu]) {
+    $obtenu = Fidelite::contientHauteSaison($coefficients);
+    $ok = $obtenu === $attendu;
+    echo ($ok ? '[PASS] ' : '[FAIL] ') . $nom . PHP_EOL;
+    $echecs += $ok ? 0 : 1;
+}
+
 $db = Base::enMemoire();
 $db->exec(file_get_contents(__DIR__ . '/../seed.sql'));
 $jour = '2026-12-18';

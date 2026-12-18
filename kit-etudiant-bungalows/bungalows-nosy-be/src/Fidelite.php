@@ -7,6 +7,11 @@ use PDO;
 
 final class Fidelite
 {
+    public static function contientHauteSaison(array $coefficientsParNuit): bool
+    {
+        return in_array(150, $coefficientsParNuit, true);
+    }
+
     public static function compterSejoursTermines(PDO $db, string $email, string $jour): int
     {
         $requete = $db->prepare(
