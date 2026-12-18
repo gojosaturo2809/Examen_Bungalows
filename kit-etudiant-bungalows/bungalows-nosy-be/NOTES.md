@@ -15,6 +15,9 @@
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
+- `Bungalows\Fidelite` (R9) : calcule le pourcentage et le montant de fidélité, compte les séjours terminés et détecte la haute saison.
+- `Bungalows\Remise` (R10) : choisit la remise la plus forte entre longue durée et fidélité, avec priorité à la longue durée en cas d'égalité.
+
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
@@ -23,6 +26,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 2 | R9 | Courriel avec majuscules et espaces autour | Normaliser en minuscules et supprimer les espaces autour avant de compter; `  FALY@Exemple.MG ` identifie le même client que `faly@exemple.mg` | `tests/test-fidelite.php` — « email avec casse et espaces » |
 | 3 | R9 | Départ égal à la date du jour simulée | Le séjour compte comme terminé car le départ est inclus (`depart <= jour`) | `tests/test-fidelite.php` — « départ le jour du jour simulé » |
 | 4 | R9 | Une seule nuit du séjour est en haute saison | La remise de fidélité est désactivée dès qu’un coefficient par nuit vaut 150 | `tests/test-fidelite.php` — « séjour du 14 au 16 juillet » (`[100, 150]`) |
+| 5 | R10 | Pourcentages des deux remises égaux | Retenir la remise de longue durée | `tests/test-remise.php` — « égalité à 10 % » et « égalité à 5 % » |
+| 6 | R10 | Remises de longue durée et fidélité toutes deux candidates (exemple C) | Ne jamais cumuler : retenir 10 % longue durée et écarter 8 % fidélité | `tests/test-remise.php` — « exemple C » |
+| 7 | R10 | Pourcentages des deux remises nuls | N'appliquer aucune remise (type « aucune », montant nul) | `tests/test-remise.php` — « aucune remise » |
 
 ## Table de décision de l'annulation
 
