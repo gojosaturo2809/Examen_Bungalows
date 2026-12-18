@@ -29,8 +29,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. Deux périodes se chevauchent si :
+début1 < fin2 ET fin1 > début2
+Cette condition permet de détecter tous les chevauchements, tout en autorisant une arrivée le jour même du départ d'un autre client.
+2. Dans un hôtel, un client peut quitter sa chambre le matin et un autre client peut arriver le même jour après le nettoyage. Il n'y a donc pas de chevauchement entre les deux séjours.
 
 ## Bogue le plus instructif
 
