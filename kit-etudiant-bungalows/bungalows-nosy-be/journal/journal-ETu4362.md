@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** ANDRINIRINA Herimino
+**Numéro étudiant :** ETU4362
+**Binôme avec :** ANDRIANIRINA Anjara Nomen'Iavo Hasimanjaka (ETU4359)
 
 ## Mode d'emploi
 
