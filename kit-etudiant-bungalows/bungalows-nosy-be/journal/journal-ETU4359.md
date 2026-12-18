@@ -26,7 +26,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 6|18/12 14h14 | 2|donner des tests du devis sans encore de disponibilite| `80bc15a `| |il reste a integrer la disponibilite   |
 | 7|18/12 15h15 | 2|integration de disponibilite| `ba3d128`| |  |
 | 8|18/12 16:30 | 3|annulation avec penalite| `d6271b7`| | |
-| 9|18/12 16:31 | 3|fixation| ``| | |
+| 9|18/12 16:31 | 3|a vérification de disponibilité et l'enregistrement se font dans la même transaction,| `82c8d7f`| | |
 
 
 ## Relectures croisées
