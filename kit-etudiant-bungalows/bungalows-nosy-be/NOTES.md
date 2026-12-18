@@ -39,9 +39,14 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
-|---|---|---|
-| | | |
-
+|---|---:|---:|
+| 28 jours et plus | 0 % | 0 % |
+| De 14 à 27 jours | 0 % | 30 % |
+| De 7 à 13 jours | 30 % | 70 % |
+| De 4 à 6 jours | 70 % | 70 % |
+| De 2 à 3 jours | 70 % | 100 % |
+| De 0 à 1 jour | 100 % | 100 % |
+| Après la date d'arrivée | 100 % | 100 % |
 ## Réponses aux questions
 
 1. Deux périodes se chevauchent si :
