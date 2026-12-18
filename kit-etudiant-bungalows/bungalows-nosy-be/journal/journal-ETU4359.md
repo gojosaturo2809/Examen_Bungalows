@@ -28,9 +28,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | e153527| La vérification de disponibilité est correcte,| |
+| 2 |b48451a | il manque des cas limites comme une réservation qui commence immédiatement après une autre.| |
+| 3 |	b48451a | La fonctionnalité est complète,| |
 
 ## Étiquettes de fin de niveau posées par moi
 
