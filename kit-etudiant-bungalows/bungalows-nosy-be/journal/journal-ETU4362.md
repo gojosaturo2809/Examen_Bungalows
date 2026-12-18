@@ -25,6 +25,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12/2026 15h37 EAT | 2 | Ajout du pourcentage de fidélité (R9) | `6b9335e` | 0, 1, 2, 4, 5 et 6 séjours terminés; 5 séjours en haute saison; montants pour 8 %, 5 % et arrondi | Test dédié `tests/test-fidelite.php` : 10 cas PASS |
 | 6 | 18/12/2026 15h43 EAT | 2 | Ajout du comptage des séjours terminés pour R9 | `5c0bc27` | Faly 5, Rakoto 2, Rasoa 0, inconnu 0; email en majuscules/espaces; réservation annulée ignorée; départ égal au jour compté | `php tests/test-fidelite.php` : tous les cas PASS; date simulée `2026-12-18`; séjour futur de Rakoto exclu |
 | 7 | 18/12/2026 15h46 EAT | 2 | Ajout de la détection des nuits de haute saison pour R9 | `4a6f7a6` | Coefficients `[100,100,100]`, `[100,150,100]`, `[120,120]`, `[]`; nuits du 14 au 16 juillet `[100,150]` | `php tests/test-fidelite.php` : 21 cas PASS; syntaxe PHP vérifiée |
+| 8 | 18/12/2026 15h50 EAT | 2 | Intégration de la remise de fidélité au devis (R9), en conservant le net R8 seul jusqu'à R10 | `3b40b12` | Exemples D (8 %/74 880 Ar), D2 (5 %/46 800 Ar), E (0 % haute saison), A (0 % client inconnu), vérifiés dans une copie `/tmp` avec contournements temporaires des bogues externes à R9 | `php -l src/Devis.php` et `php tests/test-fidelite.php` PASS. Le calcul réel du dépôt bloque sur `Class Bungalows\\Parametre not found`; aucune correction des fichiers Personne A. |
 
 ## Relectures croisées
 
