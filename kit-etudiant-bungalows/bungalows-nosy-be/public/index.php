@@ -1,13 +1,19 @@
 <?php
 declare(strict_types=1);
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+
+error_reporting(E_ALL);
+
 
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
-
+Flight::set('flight.log_errors', true);
 /**
  * Affiche la page. Variables transmises à la vue (toutes facultatives) :
  *   saisie    : tableau des champs du formulaire, pour les réafficher
@@ -17,15 +23,20 @@ Flight::set('flight.views.path', __DIR__ . '/../app/views');
  */
 function page(array $extra = []): void
 {
-    $db = Base::ouvrir();
-    Flight::render('accueil', $extra + [
-        'bungalows' => $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(),
-        'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
-        'jour' => jourDuFormulaire(),
-        'saisie' => [],
-        'resultat' => null,
-        'message' => null,
-    ]);
+    try {
+        $db = Base::ouvrir();
+        Flight::render('accueil', $extra + [
+            'bungalows' => $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(),
+            'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
+            'jour' => jourDuFormulaire(),
+            'saisie' => [],
+            'resultat' => null,
+            'message' => null,
+        ]);
+    } catch (Exception $e) {
+        error_log($e->getMessage());
+        Flight::halt(500, 'Une erreur est survenue.');
+    }
 }
 
 /** Lit les champs du formulaire de demande de séjour. */
@@ -54,6 +65,30 @@ Flight::route('GET /', fn () => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
+
+Flight::route('POST /devis', function () {
+    try {
+        $donnees = demande();
+        $jour = jourDuFormulaire();
+
+        $devis = new Devis(Base::ouvrir());
+
+        $resultat = $devis->calculer($donnees, $jour);
+
+        page([
+            'saisie' => $donnees,
+            'resultat' => $resultat
+        ]);
+
+    } catch (\Throwable $e) {
+        echo '<pre>';
+        echo 'Erreur : ' . $e->getMessage() . "\n";
+        echo 'Fichier : ' . $e->getFile() . "\n";
+        echo 'Ligne : ' . $e->getLine() . "\n";
+        echo $e->getTraceAsString();
+        echo '</pre>';
+    }
+});
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
