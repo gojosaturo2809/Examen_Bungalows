@@ -59,3 +59,9 @@ Cette condition permet de détecter tous les chevauchements, tout en autorisant 
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
+
+![alt text](image.png)
+
+![alt text](image-1.png)
+
+![alt text](image-2.png)
