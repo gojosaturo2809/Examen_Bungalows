@@ -91,6 +91,8 @@ class Devis
 
     $detail = [];
     $lignes = [];
+        $remiseFidelitePourcentage = 0;
+        $remiseFidelite = 0;
 
     // Calcul des prix selon les saisons
     if (empty($erreurs)) {
@@ -120,9 +122,11 @@ if ($nombreNuits < $minimum) {
         . $nombreNuits . " nuit(s).";
 }
 
+        $coefficientsParNuit = [];
         foreach (Dates::nuits($arrivee, $depart) as $nuit) {
 
             $pourcentage = $modeleSaison->pourcentagePourNuit($nuit);
+            $coefficientsParNuit[] = $pourcentage;
 
             $prix = $this->calculerPrixNuit(
                 (int) $bungalow['prix_base'],
@@ -139,8 +143,23 @@ if ($nombreNuits < $minimum) {
         $remiseLongueDuree = $this->calculerRemiseLongueDuree($nombreNuits, $total);
         $net = $total - $remiseLongueDuree['montant'];
 
+        $nb = Fidelite::compterSejoursTermines(
+            $this->db,
+            (string) ($demande['email'] ?? ''),
+            $jour
+        );
+        $remiseFidelitePourcentage = Fidelite::pourcentage(
+            $nb,
+            Fidelite::contientHauteSaison($coefficientsParNuit)
+        );
+        $remiseFidelite = Fidelite::montant($total, $remiseFidelitePourcentage);
+
         $lignes[] = ['Sous-total du séjour', $total];
         $lignes[] = ['Remise longue durée (' . $remiseLongueDuree['pourcentage'] . ' %)', $remiseLongueDuree['montant']];
+        if ($remiseFidelitePourcentage > 0) {
+            $lignes[] = ['Remise de fidélité (' . $remiseFidelitePourcentage . ' %)', $remiseFidelite];
+        }
+        // TODO R10 : choisir la remise retenue sans cumuler les deux remises.
         $lignes[] = ['Net après remise', $net];
     }
 
@@ -154,6 +173,8 @@ if ($nombreNuits < $minimum) {
         'remise_pourcentage' => $remiseLongueDuree['pourcentage'] ?? 0,
         'remise' => $remiseLongueDuree['montant'] ?? 0,
         'net' => $net ?? null,
+        'remise_fidelite_pourcentage' => $remiseFidelitePourcentage,
+        'remise_fidelite' => $remiseFidelite,
     ];
 }
 
