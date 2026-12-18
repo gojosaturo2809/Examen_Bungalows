@@ -7,10 +7,12 @@ use Bungalows\Bungalow;
 class Devis
 {
     private PDO $db;
+    private Parametre $parametres;
 
     public function __construct(PDO $db)
     {
         $this->db = $db;
+        $this->parametre = new Parametre($db);
     }
 
     /**
@@ -96,14 +98,30 @@ class Devis
 
         $prixBase = (int) $bungalow['prix_base'];
         $total = 0;
+        $modeleParametre = new Parametre($this->db);
+        $majorationWeekend =0;
+$majorationWeekend = $modeleParametre->obtenir(
+    'MAJORATION_WEEKEND'
+);
+
+// Vérification de la durée minimale du séjour
+$nombreNuits = Dates::ecartJours($arrivee, $depart);
+$minimum = $this->obtenirSejourMinimal($arrivee, $depart);
+
+if ($nombreNuits < $minimum) {
+    $erreurs[] = "La durée minimale pour cette période est de $minimum nuits. "
+               . "Votre séjour comporte seulement $nombreNuits nuit(s).";
+}
 
         foreach (Dates::nuits($arrivee, $depart) as $nuit) {
 
             $pourcentage = $modeleSaison->pourcentagePourNuit($nuit);
 
             $prix = $this->calculerPrixNuit(
-                $prixBase,
-                $pourcentage
+                (int) $bungalow['prix_base'],
+                $pourcentageSaison,
+                $nuit,
+                $majorationWeekend
             );
 
             $detail[] = [$nuit, $prix];
@@ -122,12 +140,26 @@ class Devis
     ];
 }
 
-private function calculerPrixNuit(int $prixBase, int $pourcentage): int
-{
-    return intdiv(
-        $prixBase * $pourcentage + 50,
-        100
-    );
+private function calculerPrixNuit(
+    int $prixBase,
+    int $pourcentageSaison,
+    string $nuit,
+    float $majorationWeekend
+): int {
+
+    $date = Dates::lire($nuit);
+    $jourSemaine = (int) $date->format('N');
+
+    $pourcentageWeekend = in_array($jourSemaine, [5, 6])
+        ? 100 + $majorationWeekend
+        : 100;
+
+    $prix = $prixBase
+        * $pourcentageSaison
+        * $pourcentageWeekend
+        / 10000;
+
+    return (int) floor($prix + 0.5);
 }
     /**
      * Vérifie si le nombre de personnes respecte la capacité.
@@ -152,6 +184,30 @@ private function adultesValides(int $adultes): bool
 {
     return $adultes >= 1;
 }
+private function obtenirSejourMinimal(string $arrivee, string $depart): int
+{
+    $nuits = Dates::nuits($arrivee, $depart);
 
+    $minimumNoel = $this->parametre->obtenir('SEJOUR_MIN_NOEL');
+    $minimumHauteSaison = $this->parametre->obtenir('SEJOUR_MIN_HAUTE_SAISON');
+    $minimumNormal = $this->parametre->obtenir('SEJOUR_MIN_NORMAL');
+
+    $hauteSaison = false;
+
+    foreach ($nuits as $nuit) {
+        $moisJour = Dates::lire($nuit)->format('m-d');
+
+        // Période du 24 décembre au 1er janvier
+        if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+            return (int) $minimumNoel;
+        }
+
+        if ($this->saison->pourcentagePourNuit($nuit) === 150) {
+            $hauteSaison = true;
+        }
+    }
+
+    return (int) ($hauteSaison ? $minimumHauteSaison : $minimumNormal);
+}
 
 }

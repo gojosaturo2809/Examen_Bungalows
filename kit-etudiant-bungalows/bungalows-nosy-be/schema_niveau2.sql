@@ -5,3 +5,9 @@ CREATE TABLE saison (
     jour_fin CHAR(5) NOT NULL,
     pourcentage INTEGER NOT NULL
 );
+CREATE TABLE parametres(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code VARCHAR(55) NOT NULL,
+    valeur INTEGER NOT NULL
+
+);
