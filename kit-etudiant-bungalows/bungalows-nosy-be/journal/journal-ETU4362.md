@@ -24,6 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12/2026, heure non relevée | 1 | Correction des tests R1/R2/R3/R4 et du rendu « demande acceptable » | à renseigner après commit | 13 scénarios Niveau 1 et 7 scénarios R2 (PASS); `test-devis.php` (PASS) | Vérification de syntaxe PHP; test HTTP non exécuté |
 | 5 | 18/12/2026 15h37 EAT | 2 | Ajout du pourcentage de fidélité (R9) | `6b9335e` | 0, 1, 2, 4, 5 et 6 séjours terminés; 5 séjours en haute saison; montants pour 8 %, 5 % et arrondi | Test dédié `tests/test-fidelite.php` : 10 cas PASS |
 | 6 | 18/12/2026 15h43 EAT | 2 | Ajout du comptage des séjours terminés pour R9 | `5c0bc27` | Faly 5, Rakoto 2, Rasoa 0, inconnu 0; email en majuscules/espaces; réservation annulée ignorée; départ égal au jour compté | `php tests/test-fidelite.php` : tous les cas PASS; date simulée `2026-12-18`; séjour futur de Rakoto exclu |
+| 7 | 18/12/2026 15h46 EAT | 2 | Ajout de la détection des nuits de haute saison pour R9 | `4a6f7a6` | Coefficients `[100,100,100]`, `[100,150,100]`, `[120,120]`, `[]`; nuits du 14 au 16 juillet `[100,150]` | `php tests/test-fidelite.php` : 21 cas PASS; syntaxe PHP vérifiée |
 
 ## Relectures croisées
 
