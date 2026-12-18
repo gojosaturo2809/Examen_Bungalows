@@ -20,6 +20,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
 | 1 | | | | |
+| 2 | R9 | Courriel avec majuscules et espaces autour | Normaliser en minuscules et supprimer les espaces autour avant de compter; `  FALY@Exemple.MG ` identifie le même client que `faly@exemple.mg` | `tests/test-fidelite.php` — « email avec casse et espaces » |
+| 3 | R9 | Départ égal à la date du jour simulée | Le séjour compte comme terminé car le départ est inclus (`depart <= jour`) | `tests/test-fidelite.php` — « départ le jour du jour simulé » |
+| 4 | R9 | Une seule nuit du séjour est en haute saison | La remise de fidélité est désactivée dès qu’un coefficient par nuit vaut 150 | `tests/test-fidelite.php` — « séjour du 14 au 16 juillet » (`[100, 150]`) |
 
 ## Table de décision de l'annulation
 
@@ -33,6 +36,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 début1 < fin2 ET fin1 > début2
 Cette condition permet de détecter tous les chevauchements, tout en autorisant une arrivée le jour même du départ d'un autre client.
 2. Dans un hôtel, un client peut quitter sa chambre le matin et un autre client peut arriver le même jour après le nettoyage. Il n'y a donc pas de chevauchement entre les deux séjours.
+3. « Non applicable » (R9) signifie qu'aucune remise de fidélité n'est due, notamment si une nuit est en haute saison. « Non cumulable » (R10) signifie que plusieurs remises peuvent être calculées comme candidates, mais qu'elles ne s'additionnent pas. Si les remises R8 et R9 sont toutes deux applicables, on retient la plus forte et, en cas d'égalité, la remise de longue durée.
 
 ## Bogue le plus instructif
 
