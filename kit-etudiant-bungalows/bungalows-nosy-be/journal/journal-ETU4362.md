@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12/12h 54 | 1 | reponse question | `bb1c2a9` | | |
 | 3 | 18/12/2026, heure non relevée | 1 | Réunion du comptage des conflits réservations/fermetures en une requête SQL et raccordement de R2 à `POST /devis` | à renseigner après commit | Tests `test-disponibilite.php` et `test-niveau1.php` (PASS) | Vérifications locales; aucun push |
 | 4 | 18/12/2026, heure non relevée | 1 | Correction des tests R1/R2/R3/R4 et du rendu « demande acceptable » | à renseigner après commit | 13 scénarios Niveau 1 et 7 scénarios R2 (PASS); `test-devis.php` (PASS) | Vérification de syntaxe PHP; test HTTP non exécuté |
+| 5 | 18/12/2026 15h37 EAT | 2 | Ajout du pourcentage de fidélité (R9) | `6b9335e` | 0, 1, 2, 4, 5 et 6 séjours terminés; 5 séjours en haute saison; montants pour 8 %, 5 % et arrondi | Test dédié `tests/test-fidelite.php` : 10 cas PASS |
 
 ## Relectures croisées
 
