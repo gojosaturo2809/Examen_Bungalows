@@ -1,48 +1,74 @@
 <?php
+
 declare(strict_types=1);
+
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
-
 error_reporting(E_ALL);
 
-
-// Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Devis;
+use Bungalows\Reservation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 Flight::set('flight.log_errors', true);
+
+
 /**
- * Affiche la page. Variables transmises à la vue (toutes facultatives) :
- *   saisie    : tableau des champs du formulaire, pour les réafficher
- *   resultat  : ['erreurs' => [textes], 'lignes' => [[libellé, valeur], ...],
- *                'detail' => [[nuit, prix], ...], 'reservable' => true|false]
- *   message   : ['type' => 'ok' | 'erreur', 'texte' => '...']
+ * Affiche les détails d'une erreur.
+ */
+function afficherErreur(Throwable $e): void
+{
+    echo '<pre>';
+    echo 'Erreur : ' . $e->getMessage() . "\n";
+    echo 'Fichier : ' . $e->getFile() . "\n";
+    echo 'Ligne : ' . $e->getLine() . "\n";
+    echo $e->getTraceAsString();
+    echo '</pre>';
+}
+
+
+/**
+ * Affiche la page principale.
  */
 function page(array $extra = []): void
 {
     try {
         $db = Base::ouvrir();
+
         Flight::render('accueil', $extra + [
-            'bungalows' => $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(),
-            'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
+            'bungalows' => $db->query(
+                'SELECT * FROM bungalow ORDER BY id'
+            )->fetchAll(),
+
+            'reservations' => $db->query(
+                'SELECT r.*, b.nom AS bungalow
+                 FROM reservation r
+                 JOIN bungalow b ON b.id = r.id_bungalow
+                 ORDER BY r.arrivee, r.id'
+            )->fetchAll(),
+
             'jour' => jourDuFormulaire(),
             'saisie' => [],
             'resultat' => null,
-            'message' => null,
+            'message' => null
         ]);
-    } catch (Exception $e) {
-        error_log($e->getMessage());
-        Flight::halt(500, 'Une erreur est survenue.');
+
+    } catch (Throwable $e) {
+        afficherErreur($e);
     }
 }
 
-/** Lit les champs du formulaire de demande de séjour. */
+
+/**
+ * Récupère les données du formulaire.
+ */
 function demande(): array
 {
     $d = Flight::request()->data;
+
     return [
         'id_bungalow' => (int) $d->id_bungalow,
         'nom_client' => trim((string) $d->nom_client),
@@ -50,22 +76,51 @@ function demande(): array
         'arrivee' => (string) $d->arrivee,
         'depart' => (string) $d->depart,
         'adultes' => (int) $d->adultes,
-        'enfants' => (int) $d->enfants,
+        'enfants' => (int) $d->enfants
     ];
 }
 
-/** Date du jour du formulaire (simulation). Par défaut : la vraie date du jour. */
+
+/**
+ * Récupère la date du jour utilisée pour la simulation.
+ */
 function jourDuFormulaire(): string
 {
-    $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
+    $request = Flight::request();
+
+    $jour = (string) (
+        $request->data->jour
+        ?: $request->query->jour
+    );
+
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
+/* =========================
+   ROUTES
+   ========================= */
 
+
+/**
+ * Page d'accueil.
+ */
+Flight::route('GET /', function () {
+    page();
+});
+
+
+/**
+ * Affichage de la page des devis.
+ */
+Flight::route('GET /devis', function () {
+    page();
+});
+
+
+/**
+ * Calculer un devis.
+ */
 Flight::route('POST /devis', function () {
     try {
         $donnees = demande();
@@ -80,16 +135,73 @@ Flight::route('POST /devis', function () {
             'resultat' => $resultat
         ]);
 
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
+        afficherErreur($e);
+    }
+});
+
+
+/**
+ * Enregistrer une réservation.
+ */
+Flight::route('POST /reserver', function () {
+    try {
+        $donnees = demande();
+        $jour = jourDuFormulaire();
+
+        $request = Flight::request();
+
+        $taxe = (int) $request->data->taxe;
+        $verse = (int) $request->data->verse;
+
+        $reservation = new Reservation(Base::ouvrir());
+
+        $id = $reservation->reserver(
+            $donnees,
+            $jour,
+            $taxe,
+            $verse
+        );
+
+        Flight::redirect('/?reservation=' . $id);
+
+    } catch (Throwable $e) {
+        afficherErreur($e);
+    }
+});
+
+
+/**
+ * Annuler une réservation.
+ */
+Flight::route('POST /annuler/@id', function ($id) {
+    try {
+        $jour = jourDuFormulaire();
+
+        $reservation = new Reservation(Base::ouvrir());
+
+        $resultat = $reservation->annuler((int) $id, $jour);
+
         echo '<pre>';
-        echo 'Erreur : ' . $e->getMessage() . "\n";
+        print_r($resultat);
+        echo '</pre>';
+
+    } catch (Throwable $e) {
+        http_response_code(500);
+
+        echo '<pre>';
+        echo "ERREUR D'ANNULATION\n\n";
+        echo 'Type : ' . get_class($e) . "\n";
+        echo 'Message : ' . $e->getMessage() . "\n";
         echo 'Fichier : ' . $e->getFile() . "\n";
-        echo 'Ligne : ' . $e->getLine() . "\n";
+        echo 'Ligne : ' . $e->getLine() . "\n\n";
+        echo "TRACE :\n";
         echo $e->getTraceAsString();
         echo '</pre>';
     }
 });
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
 
+/**
+ * Démarrer FlightPHP.
+ */
 Flight::start();

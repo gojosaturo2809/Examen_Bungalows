@@ -23,8 +23,12 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 |18/12 13h15 | 1|Ajout des nouvelles regles de R4 et refactorisation | `9751cd6`| enfants 3 sans adultes et sejour 1 an| |
 | 4 |18/12 13h32 | 1| Test croises de disponibilite| `ab02ce0`| Changer les donnees de test unitaire dans test-dipsonibilite.php | |
 | 5 |18/12 13h15 | 2|creation des tables saisons et les models ainsi le calcul de prix dans le devis| `cc3371a`| |il reste a integrer la disponibilite   |
-| 6|18/12 14h14 | 2|donner des tests du devis sans encore de disponibilite| ``| |il reste a integrer la disponibilite   |
-| 7|18/12 14h30 | 2|ajouter une nouvelle regle sur le sejourminimal| `80bc15a`| |il reste a integrer la disponibilite   |
+| 6|18/12 14h14 | 2|donner des tests du devis sans encore de disponibilite| `80bc15a `| |il reste a integrer la disponibilite   |
+| 7|18/12 15h15 | 2|integration de disponibilite| `ba3d128`| |  |
+| 8|18/12 16:30 | 3|annulation avec penalite| `d6271b7`| | |
+| 9|18/12 16:31 | 3|a vérification de disponibilité et l'enregistrement se font dans la même transaction,| `82c8d7f`| | |
+
+
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
