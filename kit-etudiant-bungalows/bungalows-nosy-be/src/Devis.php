@@ -93,6 +93,11 @@ class Devis
     $lignes = [];
         $remiseFidelitePourcentage = 0;
         $remiseFidelite = 0;
+        $choixRemise = [
+            'type' => 'aucune',
+            'pourcentage' => 0,
+            'montant' => 0,
+        ];
 
     // Calcul des prix selon les saisons
     if (empty($erreurs)) {
@@ -153,13 +158,20 @@ if ($nombreNuits < $minimum) {
             Fidelite::contientHauteSaison($coefficientsParNuit)
         );
         $remiseFidelite = Fidelite::montant($total, $remiseFidelitePourcentage);
+        $choixRemise = Remise::choisir(
+            $total,
+            $remiseLongueDuree['pourcentage'],
+            $remiseFidelitePourcentage
+        );
+        $net = $total - $choixRemise['montant'];
 
         $lignes[] = ['Sous-total du séjour', $total];
-        $lignes[] = ['Remise longue durée (' . $remiseLongueDuree['pourcentage'] . ' %)', $remiseLongueDuree['montant']];
-        if ($remiseFidelitePourcentage > 0) {
-            $lignes[] = ['Remise de fidélité (' . $remiseFidelitePourcentage . ' %)', $remiseFidelite];
+        if ($choixRemise['pourcentage'] > 0) {
+            $lignes[] = [
+                'Remise ' . $choixRemise['type'] . ' (' . $choixRemise['pourcentage'] . ' %)',
+                $choixRemise['montant'],
+            ];
         }
-        // TODO R10 : choisir la remise retenue sans cumuler les deux remises.
         $lignes[] = ['Net après remise', $net];
     }
 
@@ -170,8 +182,9 @@ if ($nombreNuits < $minimum) {
         'reservable' => empty($erreurs),
         'nombre_nuits' => isset($nombreNuits) ? $nombreNuits : null,
         'sous_total' => isset($total) ? $total : null,
-        'remise_pourcentage' => $remiseLongueDuree['pourcentage'] ?? 0,
-        'remise' => $remiseLongueDuree['montant'] ?? 0,
+        'remise_type' => $choixRemise['type'],
+        'remise_pourcentage' => $choixRemise['pourcentage'],
+        'remise' => $choixRemise['montant'],
         'net' => $net ?? null,
         'remise_fidelite_pourcentage' => $remiseFidelitePourcentage,
         'remise_fidelite' => $remiseFidelite,
