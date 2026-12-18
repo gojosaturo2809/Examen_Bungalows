@@ -10,7 +10,8 @@ INSERT INTO parametre (code, valeur)
 VALUES ('MAJORATION_WEEKEND', 20);
 
 
-INSERT INTO parametre (code, valeur) VALUES
-('SEJOUR_MIN_NOEL', 5),
-('SEJOUR_MIN_HAUTE_SAISON', 3),
-('SEJOUR_MIN_NORMAL', 1);
+
+
+INSERT INTO type_sejour_minimal (code, libelle) VALUES
+('NOEL', 'Période de Noël et nouvel an'),
+('SAISON', 'Haute saison');

@@ -7,12 +7,13 @@ use Bungalows\Bungalow;
 class Devis
 {
     private PDO $db;
-    private Parametre $parametres;
-
+  
+    private SejourMinimal $sejourMinimal;
     public function __construct(PDO $db)
     {
         $this->db = $db;
-        $this->parametre = new Parametre($db);
+       
+        $this->sejourMinimal = new SejourMinimal($db);
     }
 
     /**
@@ -105,12 +106,18 @@ $majorationWeekend = $modeleParametre->obtenir(
 );
 
 // Vérification de la durée minimale du séjour
+// Vérification de la durée minimale
 $nombreNuits = Dates::ecartJours($arrivee, $depart);
-$minimum = $this->obtenirSejourMinimal($arrivee, $depart);
+
+$minimum = $this->sejourMinimal->obtenirMinimum(
+    $arrivee,
+    $depart
+);
 
 if ($nombreNuits < $minimum) {
-    $erreurs[] = "La durée minimale pour cette période est de $minimum nuits. "
-               . "Votre séjour comporte seulement $nombreNuits nuit(s).";
+    $erreurs[] = "La durée minimale pour cette période est de "
+        . $minimum . " nuits. Votre séjour comporte "
+        . $nombreNuits . " nuit(s).";
 }
 
         foreach (Dates::nuits($arrivee, $depart) as $nuit) {
