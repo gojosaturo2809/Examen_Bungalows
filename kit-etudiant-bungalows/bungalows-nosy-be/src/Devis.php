@@ -136,14 +136,44 @@ if ($nombreNuits < $minimum) {
             $total += $prix;
         }
 
-        $lignes[] = ['Prix total du séjour', $total];
+        $remiseLongueDuree = $this->calculerRemiseLongueDuree($nombreNuits, $total);
+        $net = $total - $remiseLongueDuree['montant'];
+
+        $lignes[] = ['Sous-total du séjour', $total];
+        $lignes[] = ['Remise longue durée (' . $remiseLongueDuree['pourcentage'] . ' %)', $remiseLongueDuree['montant']];
+        $lignes[] = ['Net après remise', $net];
     }
 
     return [
         'erreurs' => $erreurs,
         'lignes' => $lignes,
         'detail' => $detail,
-        'reservable' => empty($erreurs)
+        'reservable' => empty($erreurs),
+        'nombre_nuits' => isset($nombreNuits) ? $nombreNuits : null,
+        'sous_total' => isset($total) ? $total : null,
+        'remise_pourcentage' => $remiseLongueDuree['pourcentage'] ?? 0,
+        'remise' => $remiseLongueDuree['montant'] ?? 0,
+        'net' => $net ?? null,
+    ];
+}
+
+/** Calcule la remise R8 et son montant arrondi à l'ariary le plus proche. */
+public function calculerRemiseLongueDuree(int $nombreNuits, int $sousTotal): array
+{
+    if ($nombreNuits >= 14) {
+        $pourcentage = 15;
+    } elseif ($nombreNuits >= 7) {
+        $pourcentage = 10;
+    } else {
+        $pourcentage = 0;
+    }
+
+    // L'arrondi entier applique la règle 0,5 vers le haut sans flottants.
+    $montant = intdiv($sousTotal * $pourcentage + 50, 100);
+
+    return [
+        'pourcentage' => $pourcentage,
+        'montant' => $montant,
     ];
 }
 
