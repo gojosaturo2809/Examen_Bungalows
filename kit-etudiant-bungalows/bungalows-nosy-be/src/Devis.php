@@ -3,7 +3,7 @@
 namespace Bungalows;
 
 use PDO;
-use Bungalows\Bungalow;
+use Bungalows\Disponibilite;
 class Devis
 {
     private PDO $db;

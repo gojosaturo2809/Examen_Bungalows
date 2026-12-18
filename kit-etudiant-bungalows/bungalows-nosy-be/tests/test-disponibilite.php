@@ -74,5 +74,7 @@ $resultat = $dispo->estDisponible(
     '2027-01-16',
     4
 );
-
-var_dump($resultat);
+echo ($resultat ? '[OK] Exclusion réservation 4' : '[ERREUR] Exclusion réservation 4') . PHP_EOL;
+if (!$resultat) {
+    exit(1);
+}

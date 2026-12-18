@@ -4,15 +4,15 @@ require __DIR__ . '/vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Devis;
+use Bungalows\Base;
 
-$db = Base::ouvrir();
+$db = Base::enMemoire();
+$db->exec(file_get_contents(__DIR__ . '/seed.sql'));
 $devis = new Devis($db);
 
-// Demande de référence
-$demandeBase = [
-    'id_bungalow' => 1,
-    'nom_client' => 'Rakoto Andrianina',
-    'email' => 'rakoto@exemple.mg',
+// Test 1 : dates valides
+$demande = [
+    'id_bungalow' => 2,
     'arrivee' => '2026-12-20',
     'depart' => '2026-12-23',
     'adultes' => 2,
