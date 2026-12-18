@@ -19,6 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 1 | 13h28 | ChatGPT, GPT-6 | Trouver la condition SQL permettant de détecter le chevauchement entre deux séjours. | Gardée | J'ai repris la condition et vérifié sa logique avec les exemples du tableau. | Relecture des 4 cas du tableau de l'énoncé. | — |
+| 2 | 18/12/2026 15h37 EAT | Agent IA, GPT-6 | Implémenter isolément le calcul R9 de remise de fidélité et créer ses tests unitaires conformément aux seuils et à l'arrondi du TP. | Règles conservées telles que demandées : haute saison exclut la remise; 8 % dès 5 séjours, 5 % dès 2; calcul entier avec `intdiv`. | Création de `src/Fidelite.php` et `tests/test-fidelite.php`; commit code `6b9335e`. | Syntaxe PHP validée et `php tests/test-fidelite.php` : 10 cas PASS. | `6b9335e` |
 
 
 ## Bilan personnel (trois à cinq lignes)
