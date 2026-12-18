@@ -67,20 +67,28 @@ Flight::route('GET /', fn () => page());
 //   POST /devis          calcule et affiche le devis, ou les refus
 
 Flight::route('POST /devis', function () {
+    try {
+        $donnees = demande();
+        $jour = jourDuFormulaire();
 
-    $donnees = demande();
-    $jour = jourDuFormulaire();
+        $devis = new Devis(Base::ouvrir());
 
-    $devis = new Devis(Base::ouvrir());
+        $resultat = $devis->calculer($donnees, $jour);
 
-    $resultat = $devis->calculer($donnees, $jour);
+        page([
+            'saisie' => $donnees,
+            'resultat' => $resultat
+        ]);
 
-    page([
-        'saisie' => $donnees,
-        'resultat' => $resultat
-    ]);
+    } catch (\Throwable $e) {
+        echo '<pre>';
+        echo 'Erreur : ' . $e->getMessage() . "\n";
+        echo 'Fichier : ' . $e->getFile() . "\n";
+        echo 'Ligne : ' . $e->getLine() . "\n";
+        echo $e->getTraceAsString();
+        echo '</pre>';
+    }
 });
-
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 

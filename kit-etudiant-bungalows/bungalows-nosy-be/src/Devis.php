@@ -3,7 +3,7 @@
 namespace Bungalows;
 
 use PDO;
-
+use Bungalows\Bungalow;
 class Devis
 {
     private PDO $db;
@@ -50,10 +50,13 @@ class Devis
         // R3 : Vérification de la capacité du bungalow
         if (empty($erreurs)) {
 
-            $bungalow = $this->trouverBungalow(
-                (int) ($demande['id_bungalow'] ?? 0)
-            );
+            $modeleBungalow = new Bungalow($this->db);
 
+            $bungalow = $modeleBungalow->trouverParId(
+                $demande['id_bungalow']
+            );
+            
+            
             if ($bungalow === null) {
                 $erreurs[] = "Le bungalow sélectionné n'existe pas.";
             } else {
@@ -66,6 +69,22 @@ class Devis
                 }
             }
         }
+        // Règle : au moins un adulte
+$adultes = (int) ($demande['adultes'] ?? 0);
+
+if (!$this->adultesValides($adultes)) {
+    $erreurs[] = "Le séjour doit comprendre au moins un adulte.";
+}
+
+// Règle : 30 nuits maximum
+if (
+    Dates::lire($arrivee) !== null
+    && Dates::lire($depart) !== null
+    && $depart > $arrivee
+    && !$this->dureeValide($arrivee, $depart)
+) {
+    $erreurs[] = "Un séjour ne peut pas dépasser 30 nuits.";
+}
 
         return [
             'erreurs' => $erreurs,
@@ -104,4 +123,14 @@ class Devis
 
         return $placesOccupees <= $capacite;
     }
+    private function dureeValide(string $arrivee, string $depart): bool
+{
+    $nombreNuits = Dates::ecartJours($arrivee, $depart);
+
+    return $nombreNuits <= 30;
+}
+private function adultesValides(int $adultes): bool
+{
+    return $adultes >= 1;
+}
 }
