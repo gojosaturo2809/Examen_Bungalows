@@ -17,9 +17,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 |  18/12 11h48 | 1 | Creation des methodes de validation des dates  | `206ffca` | | |
-| 1 | | | | | | |
-| 2 | | | | | | |
+| 0 |  18/12 11h48 | 1 | Creation des methodes de validation des dates  | `206ffca` |Départ = arrivée : refus| |
+| 1 |18/12 12h01 |1 |Donnees des tests sur la verification des dates  | `f79705b`| Capacités exactes, dépassement de capacité, capacité nulle| |
+| 2 | 18/12 12h10|1 |Ajout de la verification des capacites du bungalow | | Vanille 2 / 5 enfants : refus | |
 | 3 | | | | | | |
 
 ## Relectures croisées

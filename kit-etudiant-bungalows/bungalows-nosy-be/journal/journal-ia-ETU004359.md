@@ -18,7 +18,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 |Chatgpt, modèle Y | Creation de classe de test des dates | Crée| | tous les  cas de date possible | `a1b2c3d` |
+| 0 | *(exemple)* 11h10 |Chatgpt, modèle Y | Creation de classe de test des dates | Crée| | tous les  cas de date possible | `f79705b` |
 | 1 | | | | | | | |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
