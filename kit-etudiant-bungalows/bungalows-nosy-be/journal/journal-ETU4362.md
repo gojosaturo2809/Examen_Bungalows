@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | 18/12 12h17 | 1 | Ajout du contrôle de disponibilité (R2) | `e153527`| vérification de la detection des réservations qui se chevauche |Création de la classe de disponibilité |
 | 1 | 18/12 12h30 | 1 | Ajout des tests de disponibilité | `b48451a` |Tests Ylang occupé, Ylang disponible et fermeture de Vanille | |
-| 2 | | | | | | |
+| 2 | 18/12/12h 54 | 1 | reponse question | `bb1c2a9` | | |
 | 3 | | | | | | |
 
 ## Relectures croisées
