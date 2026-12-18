@@ -166,6 +166,7 @@ if ($nombreNuits < $minimum) {
         $net = $total - $choixRemise['montant'];
         $taxe = Taxe::calculer($adultes, $nombreNuits);
         $totalAPayer = $net + $taxe;
+        $acompte = Acompte::calculer($net, $jour, $arrivee);
 
         $lignes[] = ['Sous-total du séjour', $total];
         if ($choixRemise['pourcentage'] > 0) {
@@ -177,6 +178,7 @@ if ($nombreNuits < $minimum) {
         $lignes[] = ['Net après remise', $net];
         $lignes[] = ['Taxe de séjour (payée sur place)', $taxe];
         $lignes[] = ['Total', $totalAPayer];
+        $lignes[] = ['Acompte à payer en ligne', $acompte];
     }
 
     return [
@@ -192,6 +194,7 @@ if ($nombreNuits < $minimum) {
         'net' => $net ?? null,
         'taxe' => empty($erreurs) ? ($taxe ?? null) : null,
         'total' => empty($erreurs) ? ($totalAPayer ?? null) : null,
+        'acompte' => empty($erreurs) ? ($acompte ?? null) : null,
         'remise_fidelite_pourcentage' => $remiseFidelitePourcentage,
         'remise_fidelite' => $remiseFidelite,
     ];
